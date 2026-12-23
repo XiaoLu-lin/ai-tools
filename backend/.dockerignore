@@ -1,0 +1,22 @@
+# 依赖在镜像内重装，本地 node_modules 体积大且平台可能不匹配
+node_modules/
+
+# 构建产物在镜像内重新生成
+dist/
+*.tsbuildinfo
+
+# 数据卷由 compose 挂载，不打包
+data/
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+
+# 测试与本地配置不进镜像
+tests/
+vitest.config.ts
+coverage/
+.env
+.env.*
+*.log
+.DS_Store

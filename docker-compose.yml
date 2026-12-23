@@ -1,0 +1,46 @@
+name: ai-tools
+
+services:
+  backend:
+    build: ./backend
+    container_name: ai-tools-backend
+    environment:
+      HT_HOST: 0.0.0.0
+      HT_PORT: 3000
+      HT_DB_PATH: /app/data/htools.db
+      HT_UPLOAD_DIR: /app/data/uploads
+      # 不设或留空直接启动失败，避免悄悄用弱密码
+      HT_ADMIN_PASSWORD: ${HT_ADMIN_PASSWORD:?请先在 .env 设置 HT_ADMIN_PASSWORD（至少 10 位，生成命令见 .env.example）}
+      HT_COOKIE_SECURE: ${HT_COOKIE_SECURE:-false}
+      HT_SESSION_DAYS: ${HT_SESSION_DAYS:-7}
+      HT_LOGIN_MAX_ATTEMPTS: ${HT_LOGIN_MAX_ATTEMPTS:-5}
+      HT_LOGIN_LOCK_MINUTES: ${HT_LOGIN_LOCK_MINUTES:-15}
+      HT_TRUST_PROXY: "true"
+      HT_CORS_ORIGINS: ${HT_CORS_ORIGINS:-}
+      HT_MAX_UPLOAD_MB: ${HT_MAX_UPLOAD_MB:-2}
+      HT_TRACK_ENABLED: ${HT_TRACK_ENABLED:-true}
+      HT_TRACK_RETENTION_DAYS: ${HT_TRACK_RETENTION_DAYS:-180}
+      HT_STATS_TIMEZONE: ${HT_STATS_TIMEZONE:-Asia/Shanghai}
+      HT_TRACK_IP_MODE: ${HT_TRACK_IP_MODE:-full}
+      HT_TRACK_MAX_PER_MINUTE: ${HT_TRACK_MAX_PER_MINUTE:-60}
+      HT_GEOIP_DATA_DIR: ${HT_GEOIP_DATA_DIR:-}
+      HT_LOG_LEVEL: ${HT_LOG_LEVEL:-info}
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 6s
+      retries: 3
+      start_period: 10s
+
+  frontend:
+    build: ./frontend
+    container_name: ai-tools-frontend
+    ports:
+      - "${HT_HTTP_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped

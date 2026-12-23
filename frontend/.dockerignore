@@ -1,0 +1,13 @@
+# 依赖在镜像内重装
+node_modules/
+
+# 构建产物在镜像内重新生成
+dist/
+.vite/
+*.tsbuildinfo
+
+.env
+.env.*
+*.log
+.DS_Store
+coverage/

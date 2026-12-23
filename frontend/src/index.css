@@ -1,0 +1,433 @@
+@import "tailwindcss";
+/* shadcn 组件的进出场动画（抽屉、弹层）依赖它 */
+@import "tw-animate-css";
+
+/* Tailwind v4 默认没有 dark: 变体，这里声明由根节点的 .dark 类驱动 */
+@custom-variant dark (&:is(.dark *));
+
+/* shadcn 语义变量：值全部取自项目原设计。
+   注意 --muted / --accent 在原项目里是「文字灰」「红色」，语义与 shadcn 相反，
+   所以旧变量改名成 --text-3 / --danger，把名字让出来。 */
+:root {
+  --background: #ffffff;
+  --foreground: #111418;
+  --card: #ffffff;
+  --card-foreground: #111418;
+  --popover: #ffffff;
+  --popover-foreground: #111418;
+  --primary: #14181f;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f3f6;
+  --secondary-foreground: #111418;
+  --muted: #f4f6f9;
+  --muted-foreground: #5b6470;
+  --accent: #f4f6f9;
+  --accent-foreground: #111418;
+  --destructive: #d13b3b;
+  --destructive-foreground: #ffffff;
+  --border: #eceef1;
+  --input: #e2e5ea;
+  --ring: #2f6fb5;
+  --radius: 12px;
+
+  /* 项目补充 token：原设计里的三级文字、红色底、hover 底色 */
+  --text-2: var(--muted-foreground);
+  --text-3: #697280;
+  --fall: #128252;
+  --danger: #d13b3b;
+  --danger-soft: #fdeceb;
+  --hover: #fafbfc;
+  /* 骨架屏专用：比 muted 深一档，扫光高光更亮一档 */
+  --skeleton: #e3e8f0;
+  --skeleton-shine: #f2f5f9;
+}
+
+/* 暗色主题：只覆盖颜色 token，布局与组件结构一个字不改 */
+.dark {
+  --background: #0f1115;
+  --foreground: #e7e9ee;
+  --card: #171a20;
+  --card-foreground: #e7e9ee;
+  --popover: #171a20;
+  --popover-foreground: #e7e9ee;
+  --primary: #e7e9ee;
+  --primary-foreground: #111418;
+  --secondary: #22262e;
+  --secondary-foreground: #e7e9ee;
+  --muted: #22262e;
+  --muted-foreground: #9aa1ac;
+  --accent: #22262e;
+  --accent-foreground: #e7e9ee;
+  --destructive: #e05555;
+  --destructive-foreground: #ffffff;
+  --border: #2a2f38;
+  --input: #343a45;
+  --ring: #6b9bd2;
+
+  --text-2: #a8afba;
+  --text-3: #959eac;
+  --fall: #4ade80;
+  --danger: #e05555;
+  --danger-soft: #3a2020;
+  --hover: #1c2027;
+  --skeleton: #2b303a;
+  --skeleton-shine: #383f4b;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  /* 项目补充 token 也映射成 utility，组件里直接写 text-text-3 / bg-danger-soft / bg-hover */
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-fall: var(--fall);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-hover: var(--hover);
+  --color-skeleton: var(--skeleton);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  /* 手风琴展开/收起：高度由 Radix 写在 --radix-accordion-content-height 上 */
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-skeleton: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+/* 骨架扫光：背景渐变平移，比单纯呼吸更容易一眼认出是加载态 */
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes accordion-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family:
+      -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+      'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* toast 本体比 Sonner 默认的 16px padding / 13px 字号再收一点 */
+  [data-sonner-toast][data-styled='true'] {
+    padding: 10px 12px;
+    font-size: 12.5px;
+  }
+}
+
+/* Markdown 正文（文章详情 / 关于页），颜色全部走主题 token，自动适配明暗 */
+.markdown-body {
+  color: var(--foreground);
+  font-size: 14px;
+  line-height: 1.85;
+  word-break: break-word;
+}
+
+.markdown-body > :first-child {
+  margin-top: 0;
+}
+
+.markdown-body > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body h1 {
+  margin: 1.6em 0 0.7em;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.markdown-body h2 {
+  margin: 1.5em 0 0.6em;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid var(--border);
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.markdown-body h3 {
+  margin: 1.3em 0 0.5em;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.markdown-body h4 {
+  margin: 1.2em 0 0.4em;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.markdown-body p {
+  margin: 0.85em 0;
+}
+
+.markdown-body a {
+  color: var(--ring);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.markdown-body a:hover {
+  opacity: 0.85;
+}
+
+.markdown-body strong {
+  font-weight: 650;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+  margin: 0.8em 0;
+  padding-left: 1.5em;
+}
+
+.markdown-body ul {
+  list-style: disc;
+}
+
+.markdown-body ol {
+  list-style: decimal;
+}
+
+.markdown-body li {
+  margin: 0.3em 0;
+}
+
+.markdown-body li > p {
+  margin: 0.3em 0;
+}
+
+.markdown-body blockquote {
+  margin: 1em 0;
+  padding: 0.4em 1em;
+  border-left: 3px solid var(--ring);
+  border-radius: 0 6px 6px 0;
+  background: var(--muted);
+  color: var(--text-2);
+}
+
+.markdown-body blockquote > :first-child {
+  margin-top: 0;
+}
+
+.markdown-body blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body code {
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  background: var(--secondary);
+  font-size: 0.9em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.markdown-body pre {
+  margin: 1em 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: #14181f;
+  color: #e7e9ee;
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.markdown-body pre code {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+}
+
+.markdown-body img {
+  max-width: 100%;
+  height: auto;
+  margin: 0.8em 0;
+  border-radius: 8px;
+}
+
+.markdown-body hr {
+  margin: 1.8em 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.markdown-body th,
+.markdown-body td {
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+
+.markdown-body th {
+  background: var(--muted);
+  font-weight: 600;
+}
+
+.markdown-body input[type='checkbox'] {
+  margin-right: 0.4em;
+  vertical-align: middle;
+}
+
+/* ===== 首页动效 ===== */
+
+/* 分类跑马灯：轨道里放两份相同内容，整体平移 -50% 后无缝衔接 */
+@keyframes home-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.home-marquee-track {
+  animation: home-marquee var(--marquee-duration, 40s) linear infinite;
+}
+
+.home-marquee-track.is-reverse {
+  animation-direction: reverse;
+}
+
+.home-marquee:hover .home-marquee-track,
+.home-marquee:focus-within .home-marquee-track {
+  animation-play-state: paused;
+}
+
+/* 跑马灯两侧渐隐遮罩 */
+.home-marquee-mask {
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+
+/* 精选轮播当前指示点的自动播放进度 */
+@keyframes featured-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Hero 背景光晕缓慢漂移 */
+@keyframes home-glow-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) scale(1.05);
+    opacity: 1;
+  }
+}
+
+.home-glow-drift {
+  animation: home-glow-drift 14s ease-in-out infinite;
+}
+
+/* 搜索体验演示里的输入光标 */
+@keyframes home-caret-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.home-caret-blink {
+  animation: home-caret-blink 1s steps(1) infinite;
+}
+
+/* Hero 内容入场：轻微上浮淡入 */
+@keyframes home-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.home-rise {
+  animation: home-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-marquee-track,
+  .home-glow-drift,
+  .home-caret-blink,
+  .home-rise {
+    animation: none;
+  }
+
+  .home-marquee-mask {
+    mask-image: none;
+  }
+}
